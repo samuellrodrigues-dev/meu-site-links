@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samuel Rodrigues | Link na Bio</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="m-0 p-0">
+
+  <main class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    
+    <!-- Vídeo de Fundo -->
+    <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover -z-10">
+      <source src="background-video.mp4" type="video/mp4">
+    </video>
+
+    <!-- Camada de escurecimento suave para o fundo claro do espaço -->
+    <div class="absolute inset-0 bg-black bg-opacity-20 -z-10"></div>
+
+    <!-- Controles de Áudio (Canto superior esquerdo) -->
+    <div class="absolute top-6 left-6 flex items-center space-x-3 z-10">
+      
+      <!-- Botão Voltar -->
+      <button id="prev-btn" class="p-3 bg-white bg-opacity-20 backdrop-blur-md rounded-md text-white hover:bg-opacity-30 transition cursor-pointer">
+        <i class="fa-solid fa-backward-step"></i>
+      </button>
+      
+      <!-- Botão Play/Pause -->
+      <button id="audio-btn" class="p-3 bg-white bg-opacity-20 backdrop-blur-md rounded-md text-white hover:bg-opacity-30 transition cursor-pointer flex justify-center w-12">
+        <i id="audio-icon" class="fa-solid fa-volume-xmark text-xl"></i>
+      </button>
+
+      <!-- Botão Avançar -->
+      <button id="next-btn" class="p-3 bg-white bg-opacity-20 backdrop-blur-md rounded-md text-white hover:bg-opacity-30 transition cursor-pointer">
+        <i class="fa-solid fa-forward-step"></i>
+      </button>
+
+    </div>
+
+    <!-- Áudio Oculto -->
+    <audio id="bg-audio"></audio>
+
+    <!-- Conteúdo Central -->
+    <div class="flex flex-col items-center text-white space-y-4 z-10 relative">
+      
+      <!-- Foto de Perfil -->
+      <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-white/50 shadow-lg">
+        <img src="perfil.jpg" alt="Perfil" class="w-full h-full object-cover">
+      </div>
+
+      <!-- Nome e Bio -->
+      <div class="text-center space-y-1">
+        <h1 class="text-2xl font-bold tracking-wide">@samuelrodrigues</h1>
+        <p class="text-sm font-light opacity-90">Desenvolvedor Full Stack.</p>
+      </div>
+
+      <!-- Ícones Sociais -->
+      <div class="flex space-x-6 pt-3">
+        <a href="https://www.instagram.com/samuellrjr?igsh=MWt5MXYzaTg5ajFleA%3D%3D&utm_source=qr" target="_blank" class="hover:scale-110 transition-transform text-3xl">
+          <i class="fa-brands fa-instagram"></i>
+        </a>
+        <a href="https://github.com/samuellrodrigues-dev" target="_blank" class="hover:scale-110 transition-transform text-3xl">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="https://open.spotify.com/user/ytwn10xh18cr55q7oewr09wyk" target="_blank" class="hover:scale-110 transition-transform text-green-500 text-3xl">
+          <i class="fa-brands fa-spotify"></i>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Contador de Visualizações (Isolado no rodapé) -->
+    <div class="absolute bottom-8 flex items-center space-x-2 text-white/70 text-sm z-10 font-light tracking-widest">
+      <i class="fa-solid fa-eye"></i>
+      <span id="view-count">...</span>
+    </div>
+
+  </main>
+
+  <!-- Lógica da Página -->
+  <script>
+    // --- LÓGICA DO PLAYER DE MÚSICA ---
+    const audioBtn = document.getElementById('audio-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const audioIcon = document.getElementById('audio-icon');
+    const audioElement = document.getElementById('bg-audio');
+
+    let isPlaying = false;
+    let currentSongIndex = 0;
+
+    // A sua playlist
+    const playlist = [
+      'musicas/Arctic Monkeys - No. 1 Party Anthem (Lyrics) - Rock Chaos (youtube).mp3',
+      'musicas/Slow Dancing In A Burning Room (Live in L.A.) - codyates2181 (youtube).mp3',
+      'musicas/Interstellar • Main Theme • Hans Zimmer - HD Film Tributes (youtube).mp3'
+    ];
+
+    // Função auxiliar para iniciar a música
+    function playSong() {
+      if (!audioElement.src || !audioElement.src.includes(playlist[currentSongIndex])) {
+        audioElement.src = playlist[currentSongIndex];
+      }
+      audioElement.play();
+      isPlaying = true;
+      audioIcon.classList.replace('fa-volume-xmark', 'fa-volume-high');
+    }
+
+    // Ação do Botão Play/Pause (Meio)
+    audioBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        audioElement.pause();
+        audioIcon.classList.replace('fa-volume-high', 'fa-volume-xmark');
+        isPlaying = false;
+      } else {
+        playSong();
+      }
+    });
+
+    // Ação do Botão Voltar
+    prevBtn.addEventListener('click', () => {
+      currentSongIndex = (currentSongIndex - 1 + playlist.length) % playlist.length;
+      if (isPlaying) playSong(); // Se já estava tocando, muda de música sem pausar
+    });
+
+    // Ação do Botão Avançar
+    nextBtn.addEventListener('click', () => {
+      currentSongIndex = (currentSongIndex + 1) % playlist.length;
+      if (isPlaying) playSong();
+    });
+
+    // Pular para a próxima música automaticamente quando a atual acabar
+    audioElement.addEventListener('ended', () => {
+      currentSongIndex = (currentSongIndex + 1) % playlist.length;
+      playSong();
+    });
+
+    // --- LÓGICA DO CONTADOR DE VISITAS LIMPO ---
+    // O "/up" no final do link é o que garante que ele some +1 a cada acesso
+    fetch('https://api.counterapi.dev/v1/samuelrodrigues_bio/visits/up')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('view-count').innerText = data.count;
+      })
+      .catch(error => {
+        console.error('Erro no contador:', error);
+        // Fallback realista caso o Safari bloqueie no modo de desenvolvimento local
+        document.getElementById('view-count').innerText = '1'; 
+      });
+  </script>
+</body>
+</html>
